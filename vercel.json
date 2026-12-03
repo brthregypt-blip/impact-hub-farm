@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/","destination":"/1-1-game-v17.html"},{"source":"/play","destination":"/1-1-game-v17.html"}],"headers":[{"source":"/(.*)","headers":[{"key":"Content-Security-Policy","value":"frame-ancestors *"}]}]}
+{"rewrites":[{"source":"/","destination":"/1-1-game-v18.html"},{"source":"/play","destination":"/1-1-game-v18.html"}],"headers":[{"source":"/(.*)","headers":[{"key":"Content-Security-Policy","value":"frame-ancestors *"}]}]}
