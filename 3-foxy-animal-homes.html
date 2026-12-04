@@ -757,10 +757,10 @@ const AN = [
   {a:'القطة',ae:'🐱',h:'البيت',he:'🏡'},
   {a:'العصفور',ae:'🐦',h:'العش',he:'🪹'},
   {a:'النحلة',ae:'🐝',h:'الخلية',he:'🍯'},
-  {a:'السمكة',ae:'🐟',h:'المية',he:'🌊'},
+  {a:'السمكة',ae:'🐟',h:'المياه',he:'🌊'},
   {a:'الأرنب',ae:'🐰',h:'الجحر',he:'🕳️'},
   {a:'البقرة',ae:'🐄',h:'الحظيرة',he:'🏚️'},
-  {a:'النملة',ae:'🐜',h:'النملية',he:'🪨'}
+  {a:'النملة',ae:'🐜',h:'بيت النمل',he:'🪨'}
 ];
 function others(x, field, efield){ return shuffle(AN.filter(y=>y!==x)).slice(0,2).map(y=>({label:y[field], emoji:y[efield]})); }
 function mkHome(x){ const m=mkOptions({label:x.h, emoji:x.he}, others(x,'h','he'));
