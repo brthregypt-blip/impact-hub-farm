@@ -767,7 +767,7 @@ function mkWho(k){
   const p=PEOPLE[k], m=mkOptions(p, wrongFor(k));
   return {lang:'ar', emoji:p.emoji, q:'مين ده؟', say:'مين ده؟ '+p.label, options:m.options, correct:m.correct, prompt:'اختار الاسم الصح 👆'};
 }
-const REL=[['dad','بابا بابا مين؟','grandpa'],['mom','ماما ماما مين؟','grandma'],['grandpa','بابا ماما مين؟','mom'],['baby','مين أصغر واحد في العيلة؟','baby']];
+const REL=[['dad','مين جوز ماما؟','dad'],['mom','مين مرات بابا؟','mom'],['grandpa','مين بابا ماما؟','grandpa'],['grandma','مين ماما بابا؟','grandma']];
 function mkRel(a){ const [,q,ans]=a, m=mkOptions(PEOPLE[ans], wrongFor(ans));
   return {lang:'ar', emoji:'🏠', q, say:q, options:m.options, correct:m.correct, prompt:'فكّر واختار 👆'}; }
 const ROLES=[['mom','مين بتحضنك وتطبخ لك؟','mom'],['dad','مين بيشتغل ويرجع يلعب معاك؟','dad'],['grandma','مين بتحكيلك حكايات؟','grandma'],['brother','مين بيلعب معاك كورة؟','brother']];
