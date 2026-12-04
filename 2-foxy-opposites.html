@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#F5832A">
+<title>المتضادات 🦊</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🦊</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { width:100%; height:100%; overflow:hidden; font-family:"Baloo Bhaijaan 2","Segoe UI",Tahoma,sans-serif; background:#8FD8F8; }
+  #app { position:fixed; inset:0; }
+  #hud { position:fixed; inset:0; pointer-events:none; z-index:10; }
+  #hud button { pointer-events:auto; }
+  #hud-top { position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; padding:10px 14px; }
+  #hud-title { background:rgba(255,255,255,0.92); color:#8A1538; font-weight:800; font-size:17px; padding:6px 18px; border-radius:999px; box-shadow:0 3px 10px rgba(0,0,0,0.15); }
+  #hud-stars { background:rgba(255,255,255,0.92); color:#B3541E; font-weight:800; font-size:17px; padding:6px 16px; border-radius:999px; box-shadow:0 3px 10px rgba(0,0,0,0.15); }
+  #hud-stars.bump { animation:bump 0.4s; }
+  @keyframes bump { 40% { transform:scale(1.35); } }
+  #hud-mute { width:42px; height:42px; border-radius:50%; border:none; background:rgba(255,255,255,0.92); font-size:20px; cursor:pointer; box-shadow:0 3px 10px rgba(0,0,0,0.15); }
+  #hud-progress { position:absolute; top:58px; left:0; right:0; display:flex; justify-content:center; gap:6px; }
+  #hud-progress .dot { width:11px; height:11px; border-radius:50%; background:rgba(255,255,255,0.55); transition:all 0.3s; }
+  #hud-progress .dot.done { background:#FFC93C; }
+  #hud-progress .dot.now { background:#FF8A3D; transform:scale(1.35); }
+  #hud-prompt { position:absolute; top:80px; left:50%; transform:translateX(-50%); background:rgba(138,21,56,0.93); color:#fff; font-size:21px; font-weight:800; padding:9px 26px; border-radius:999px; box-shadow:0 4px 14px rgba(0,0,0,0.25); display:none; white-space:nowrap; max-width:94vw; }
+  #hud-toast { position:absolute; bottom:110px; left:50%; transform:translateX(-50%) scale(0.8); background:rgba(255,255,255,0.95); color:#B3541E; font-size:19px; font-weight:800; padding:8px 24px; border-radius:999px; opacity:0; transition:all 0.25s; box-shadow:0 4px 14px rgba(0,0,0,0.2); }
+  #hud-toast.show { opacity:1; transform:translateX(-50%) scale(1); }
+  #hud-loader { position:absolute; inset:0; background:linear-gradient(180deg,#8FD8F8,#DFF4FF); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; transition:opacity 0.5s; z-index:50; }
+  #hud-loader.off { opacity:0; pointer-events:none; }
+  #hud-loader .fox { font-size:64px; animation:hop 0.9s infinite; }
+  @keyframes hop { 50% { transform:translateY(-16px); } }
+  #hud-loader .txt { color:#8A1538; font-size:20px; font-weight:800; }
+  #hud-win { position:absolute; inset:0; background:rgba(60,20,0,0.35); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.35s; z-index:40; }
+  #hud-win.show { opacity:1; pointer-events:auto; }
+  #win-card { background:#FFF8EE; border-radius:28px; padding:30px 40px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.35); transform:scale(0.7); transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1); max-width:88vw; }
+  #hud-win.show #win-card { transform:scale(1); }
+  #win-title { color:#8A1538; font-size:32px; font-weight:800; margin-bottom:8px; }
+  #win-sub { color:#B3541E; font-size:19px; font-weight:700; margin-bottom:18px; }
+  #win-again { background:linear-gradient(135deg,#FF8A3D,#E2571E); color:#fff; border:none; font-family:inherit; font-size:20px; font-weight:800; padding:12px 38px; border-radius:999px; cursor:pointer; box-shadow:0 6px 16px rgba(226,87,30,0.4); }
+  #win-again:active { transform:scale(0.94); }
+  #hud-confetti { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  #hud-confetti span { position:absolute; top:-40px; animation:fall 3s ease-in forwards; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(340deg); opacity:0.6; } }
+  html.narrow #hud-title { font-size:14px; padding:5px 12px; }
+  html.narrow #hud-stars { font-size:14px; padding:5px 10px; }
+  html.narrow #hud-mute { width:38px; height:38px; font-size:17px; }
+  html.narrow #hud-prompt { font-size:16px; padding:7px 14px; white-space:normal; text-align:center; width:max-content; max-width:92vw; top:76px; }
+  html.narrow #hud-toast { font-size:16px; bottom:60px; max-width:90vw; }
+  html.narrow #win-card { padding:22px 24px; } html.narrow #win-title { font-size:26px; } html.narrow #win-sub { font-size:16px; }
+  html.short #hud-top { padding:6px 10px; } html.short #hud-progress { top:48px; } html.short #hud-prompt { top:62px; font-size:15px; padding:5px 14px; }
+  html.short #hud-toast { bottom:14px; } html.short #hud-title { font-size:14px; padding:4px 12px; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud">
+  <div id="hud-top">
+    <button id="hud-mute">🔊</button>
+    <div id="hud-title">الحواس الخمس 🦊</div>
+    <div id="hud-stars">⭐ 0</div>
+  </div>
+  <div id="hud-progress"></div>
+  <div id="hud-prompt"></div>
+  <div id="hud-toast"></div>
+  <div id="hud-loader"><div class="fox">🦊</div><div class="txt">فوكسي بيجهّز اللعبة…</div></div>
+  <div id="hud-win"><div id="win-card"><div id="win-title"></div><div id="win-sub"></div><button id="win-again">العب مرة أخرى 🔄</button></div></div>
+  <div id="hud-confetti"></div>
+</div>
+<script type="module">
+import * as T from 'three';
+// ===== FOXY 3D shared engine (Three.js) =====
+
+
+const PAL = {
+  sky: 0x8FD8F8, fog: 0xDFF4FF, grass: 0x7CC95E, grassDark: 0x5FA84A,
+  fox: 0xF5832A, foxCream: 0xFFF3E0, foxDark: 0x4A2C14,
+  maroon: 0x8A1538, wood: 0xB07B4F, woodDark: 0x8A5A33,
+  yellow: 0xFFC93C, white: 0xFFFFFF
+};
+
+let renderer, scene, camera, sun;
+const tickFns = [];
+function onTick(fn){ tickFns.push(fn); }
+
+function initScene(opts = {}) {
+  const o = Object.assign({camPos:[0,6.8,14], camLook:[0,1.6,0], groundColor:PAL.grass, fitHalf:7.2}, opts);
+  FIT.pos = new T.Vector3(...o.camPos); FIT.look = new T.Vector3(...o.camLook); FIT.half = o.fitHalf; FIT.halfV = o.fitHalfV || 0;
+  renderer = new T.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.outputColorSpace = T.SRGBColorSpace;
+  renderer.domElement.style.cssText = 'position:fixed;inset:0;touch-action:none;display:block;';
+  document.getElementById('app').appendChild(renderer.domElement);
+
+  scene = new T.Scene();
+  scene.background = new T.Color(PAL.sky);
+  scene.fog = new T.Fog(PAL.fog, 34, 95);
+
+  camera = new T.PerspectiveCamera(46, 1, 0.1, 220);
+  camera.position.set(...o.camPos);
+  camera.lookAt(...o.camLook);
+
+  scene.add(new T.HemisphereLight(0xffffff, 0x69b155, 1.0));
+  sun = new T.DirectionalLight(0xfff1d6, 1.7);
+  sun.position.set(9, 16, 9);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
+  sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+  sun.shadow.camera.far = 60;
+  sun.shadow.bias = -0.0005;
+  scene.add(sun);
+
+  const ground = new T.Mesh(
+    new T.CircleGeometry(34, 48),
+    new T.MeshStandardMaterial({color: o.groundColor, roughness: 0.95})
+  );
+  ground.rotation.x = -Math.PI/2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  decorate();
+  resize();
+  window.addEventListener('resize', resize);
+
+  const clock = new T.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    for (const fn of tickFns) fn(t, dt);
+    stepTweens(dt);
+    renderer.render(scene, camera);
+  });
+  return {renderer, scene, camera};
+}
+
+const FIT = {pos:null, look:null, half:7.2, halfV:0};
+function resize(){
+  const w = window.innerWidth, h = window.innerHeight;
+  camera.aspect = w / h;
+  // pull the camera back until the whole play area fits horizontally (portrait phones) and vertically (short landscape)
+  const dir = FIT.pos.clone().sub(FIT.look);
+  const d0 = dir.length();
+  const tv = Math.tan(T.MathUtils.degToRad(camera.fov/2));
+  const th = tv * camera.aspect;
+  let k = Math.max(1, FIT.half / (d0*th));
+  if (FIT.halfV) k = Math.max(k, FIT.halfV / (d0*tv));
+  camera.position.copy(FIT.look).add(dir.multiplyScalar(k));
+  camera.lookAt(FIT.look);
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  document.documentElement.classList.toggle('narrow', w < 520);
+  document.documentElement.classList.toggle('short', h < 480);
+}
+
+// ---------- tiny tween engine ----------
+const tweens = [];
+function tween(dur, fn, done){
+  tweens.push({t:0, dur, fn, done});
+}
+function stepTweens(dt){
+  for (let i=tweens.length-1; i>=0; i--){
+    const tw = tweens[i];
+    tw.t += dt;
+    let k = Math.min(tw.t / tw.dur, 1);
+    const e = 1 - Math.pow(1-k, 3); // easeOutCubic
+    try { tw.fn(e, k); } catch(err){}
+    if (k >= 1){ tweens.splice(i,1); if (tw.done) tw.done(); }
+  }
+}
+const wait = (s) => new Promise(r => setTimeout(r, s*1000));
+
+// ---------- decorations ----------
+function mat(color, rough=0.8){ return new T.MeshStandardMaterial({color, roughness:rough}); }
+
+function addTree(x, z, s=1){
+  const g = new T.Group();
+  const trunk = new T.Mesh(new T.CylinderGeometry(0.16*s, 0.24*s, 1.1*s, 8), mat(PAL.woodDark));
+  trunk.position.y = 0.55*s; trunk.castShadow = true; g.add(trunk);
+  const c1 = new T.Mesh(new T.SphereGeometry(0.85*s, 14, 12), mat(0x4E9A3F));
+  c1.position.y = 1.5*s; c1.castShadow = true; g.add(c1);
+  const c2 = new T.Mesh(new T.SphereGeometry(0.6*s, 12, 10), mat(0x63B84E));
+  c2.position.set(0.4*s, 1.9*s, 0.15*s); c2.castShadow = true; g.add(c2);
+  const c3 = new T.Mesh(new T.SphereGeometry(0.5*s, 12, 10), mat(0x63B84E));
+  c3.position.set(-0.4*s, 1.85*s, -0.1*s); c3.castShadow = true; g.add(c3);
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+
+function addFlower(x, z){
+  const g = new T.Group();
+  const stem = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 0.3, 5), mat(0x3E7A2E));
+  stem.position.y = 0.15; g.add(stem);
+  const cols = [0xFF6B9D, 0xFFC93C, 0xFFFFFF, 0xC77DFF];
+  const head = new T.Mesh(new T.SphereGeometry(0.09, 8, 8), mat(cols[(Math.random()*cols.length)|0], 0.5));
+  head.position.y = 0.33; g.add(head);
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+
+const clouds = [];
+function addCloud(x, y, z, s=1){
+  const g = new T.Group();
+  const m = new T.MeshStandardMaterial({color:0xffffff, roughness:1});
+  [[0,0,0,0.8],[0.8,0.1,0.1,0.55],[-0.75,0.05,-0.1,0.6],[0.2,0.35,0,0.5]].forEach(p=>{
+    const b = new T.Mesh(new T.SphereGeometry(p[3]*s, 12, 10), m);
+    b.position.set(p[0]*s, p[1]*s, p[2]*s);
+    g.add(b);
+  });
+  g.position.set(x, y, z);
+  scene.add(g);
+  clouds.push({g, v: 0.15 + Math.random()*0.25});
+}
+
+function decorate(){
+  addTree(-11, -9, 1.4); addTree(12, -10, 1.2); addTree(-15, -3, 1.0);
+  addTree(15, -4, 1.5); addTree(-9, -14, 1.7); addTree(9, -16, 1.3);
+  for (let i=0;i<22;i++){
+    const a = Math.random()*Math.PI*2, r = 6 + Math.random()*18;
+    addFlower(Math.cos(a)*r, -Math.abs(Math.sin(a))*r - 1);
+  }
+  addCloud(-10, 11, -18, 1.6); addCloud(6, 13, -22, 2.0); addCloud(14, 10, -14, 1.2);
+  onTick((t, dt) => {
+    for (const c of clouds){
+      c.g.position.x += c.v * dt;
+      if (c.g.position.x > 30) c.g.position.x = -30;
+    }
+  });
+}
+
+// ---------- canvas textures ----------
+function textTexture(txt, opts={}){
+  const o = Object.assign({w:256, h:256, fg:'#ffffff', outline:'#B3541E', fontScale:0.58, bg:null, radius:36, strokeScale:0.09}, opts);
+  const c = document.createElement('canvas'); c.width=o.w; c.height=o.h;
+  const x = c.getContext('2d');
+  if (o.bg){
+    x.fillStyle = o.bg;
+    roundRect(x, 2, 2, o.w-4, o.h-4, o.radius); x.fill();
+  }
+  const px = Math.round(Math.min(o.w,o.h) * o.fontScale);
+  x.font = `800 ${px}px "Baloo Bhaijaan 2","Segoe UI",Tahoma,Arial`;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (o.outline){
+    x.lineWidth = Math.max(4, px*o.strokeScale*2);
+    x.strokeStyle = o.outline; x.lineJoin='round';
+    x.strokeText(txt, o.w/2, o.h/2 + px*0.06);
+  }
+  x.fillStyle = o.fg;
+  x.fillText(txt, o.w/2, o.h/2 + px*0.06);
+  const tex = new T.CanvasTexture(c);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+function roundRect(x, a, b, w, h, r){
+  x.beginPath();
+  x.moveTo(a+r, b); x.arcTo(a+w, b, a+w, b+h, r); x.arcTo(a+w, b+h, a, b+h, r);
+  x.arcTo(a, b+h, a, b, r); x.arcTo(a, b, a+w, b, r); x.closePath();
+}
+
+// ---------- Foxy the fox ----------
+function makeFox(scale=1){
+  const g = new T.Group();
+  const orange = mat(PAL.fox, 0.55), cream = mat(PAL.foxCream, 0.7), dark = mat(PAL.foxDark, 0.4);
+  const body = new T.Mesh(new T.SphereGeometry(0.72, 24, 18), orange);
+  body.scale.set(1, 0.92, 0.85); body.position.y = 0.78; body.castShadow = true; g.add(body);
+  const belly = new T.Mesh(new T.SphereGeometry(0.5, 18, 14), cream);
+  belly.scale.set(0.85, 0.8, 0.6); belly.position.set(0, 0.68, 0.35); g.add(belly);
+  const head = new T.Mesh(new T.SphereGeometry(0.52, 24, 18), orange);
+  head.position.set(0, 1.62, 0.12); head.castShadow = true; g.add(head);
+  const snout = new T.Mesh(new T.ConeGeometry(0.26, 0.5, 16), cream);
+  snout.rotation.x = Math.PI/2; snout.position.set(0, 1.52, 0.62); g.add(snout);
+  const nose = new T.Mesh(new T.SphereGeometry(0.09, 10, 8), dark);
+  nose.position.set(0, 1.55, 0.88); g.add(nose);
+  const earGeo = new T.ConeGeometry(0.18, 0.45, 10);
+  const earL = new T.Mesh(earGeo, orange); earL.position.set(-0.3, 2.1, 0.05); earL.rotation.z = 0.25; g.add(earL);
+  const earR = new T.Mesh(earGeo, orange); earR.position.set(0.3, 2.1, 0.05); earR.rotation.z = -0.25; g.add(earR);
+  const earInGeo = new T.ConeGeometry(0.09, 0.25, 8);
+  const earInL = new T.Mesh(earInGeo, cream); earInL.position.set(-0.29, 2.08, 0.12); earInL.rotation.z = 0.25; g.add(earInL);
+  const earInR = new T.Mesh(earInGeo, cream); earInR.position.set(0.29, 2.08, 0.12); earInR.rotation.z = -0.25; g.add(earInR);
+  const eyeGeo = new T.SphereGeometry(0.11, 12, 10);
+  const eyeWhiteL = new T.Mesh(eyeGeo, mat(0xffffff, 0.3)); eyeWhiteL.position.set(-0.21, 1.72, 0.52); g.add(eyeWhiteL);
+  const eyeWhiteR = new T.Mesh(eyeGeo, mat(0xffffff, 0.3)); eyeWhiteR.position.set(0.21, 1.72, 0.52); g.add(eyeWhiteR);
+  const pupGeo = new T.SphereGeometry(0.055, 10, 8);
+  const pupL = new T.Mesh(pupGeo, dark); pupL.position.set(-0.21, 1.73, 0.62); g.add(pupL);
+  const pupR = new T.Mesh(pupGeo, dark); pupR.position.set(0.21, 1.73, 0.62); g.add(pupR);
+  // tail
+  const tail = new T.Group();
+  const t1 = new T.Mesh(new T.ConeGeometry(0.3, 1.0, 12), orange);
+  t1.rotation.x = -Math.PI/2.4; t1.position.set(0, 0, -0.45); tail.add(t1);
+  const tip = new T.Mesh(new T.ConeGeometry(0.16, 0.4, 10), cream);
+  tip.rotation.x = -Math.PI/2.4; tip.position.set(0, 0.38, -0.88); tail.add(tip);
+  tail.position.set(0.15, 0.75, -0.55);
+  g.add(tail);
+  // legs
+  const legGeo = new T.CapsuleGeometry(0.13, 0.3, 4, 8);
+  [[-0.3,0.28],[0.3,0.28],[-0.3,-0.28],[0.3,-0.28]].forEach(p=>{
+    const leg = new T.Mesh(legGeo, orange);
+    leg.position.set(p[0], 0.28, p[1]); leg.castShadow = true; g.add(leg);
+  });
+  g.scale.setScalar(scale);
+  const baseY = g.position.y;
+  g.userData.cheer = () => {
+    tween(0.9, (e,k)=>{
+      g.position.y = baseY + Math.sin(k*Math.PI*2.0) * 0.5 * (1-k*0.4);
+      g.rotation.y = Math.sin(k*Math.PI*2) * 0.5;
+    }, ()=>{ g.position.y = baseY; g.rotation.y = 0; });
+  };
+  g.userData.sad = () => {
+    tween(0.5, (e,k)=>{ g.rotation.z = Math.sin(k*Math.PI*6) * 0.08; }, ()=>{ g.rotation.z = 0; });
+  };
+  onTick((t)=>{
+    if (tweens.length===0 || g.position.y === baseY){
+      g.position.y = baseY + Math.abs(Math.sin(t*2.2))*0.05;
+    }
+    tail.rotation.y = Math.sin(t*3)*0.25;
+    earL.rotation.z = 0.25 + Math.sin(t*2.7)*0.05;
+    earR.rotation.z = -0.25 - Math.sin(t*2.7+0.4)*0.05;
+  });
+  return g;
+}
+
+// ---------- SFX (WebAudio, no assets) ----------
+const SFX = (()=>{
+  let ctx = null;
+  let muted = localStorage.getItem('foxy_mute') === '1';
+  function ac(){
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(f0, dur, opts={}){
+    if (muted) return;
+    try {
+      const a = ac();
+      const o = a.createOscillator(), g = a.createGain();
+      o.type = opts.type || 'sine';
+      o.frequency.setValueAtTime(f0, a.currentTime);
+      if (opts.slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f0+opts.slide), a.currentTime + dur);
+      g.gain.setValueAtTime(0.0001, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(opts.vol || 0.18, a.currentTime + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(); o.stop(a.currentTime + dur + 0.02);
+    } catch(e){}
+  }
+  return {
+    pop(){ tone(420, 0.09, {type:'triangle', slide:320, vol:0.22}); },
+    ok(){ tone(660, 0.1, {type:'triangle'}); setTimeout(()=>tone(880, 0.16, {type:'triangle'}), 90); },
+    no(){ tone(190, 0.18, {type:'sawtooth', vol:0.10, slide:-60}); },
+    flip(){ tone(300, 0.07, {type:'square', vol:0.06, slide:120}); },
+    win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f, 0.22, {type:'triangle', vol:0.2}), i*130)); },
+    toggle(){ muted = !muted; localStorage.setItem('foxy_mute', muted?'1':'0'); return muted; },
+    isMuted(){ return muted; }
+  };
+})();
+
+// ---------- Arabic speech (best effort) ----------
+function speak(text, lang){
+  if (SFX.isMuted()) return;
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    const lg = lang || 'ar-EG'; u.lang = lg; u.rate = 0.85; u.pitch = 1.15;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith(lg.slice(0,2)));
+    if (v) u.voice = v;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+// ---------- pointer / raycast ----------
+function makePointer(onDown, onMove, onUp){
+  const ray = new T.Raycaster();
+  const ndc = new T.Vector2();
+  function cast(ev){
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
+    ndc.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
+    ray.setFromCamera(ndc, camera);
+    return ray;
+  }
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', ev => { ev.preventDefault(); onDown && onDown(cast(ev), ev); });
+  el.addEventListener('pointermove', ev => { onMove && onMove(cast(ev), ev); });
+  window.addEventListener('pointerup', ev => { onUp && onUp(ev); });
+}
+
+// ---------- HUD ----------
+const HUD = {
+  stars: 0,
+  setTitle(t){ document.getElementById('hud-title').textContent = t; },
+  setPrompt(html){ const el = document.getElementById('hud-prompt'); el.innerHTML = html; el.style.display = html ? 'block' : 'none'; },
+  addStar(n=1){
+    HUD.stars += n;
+    const el = document.getElementById('hud-stars');
+    el.textContent = '⭐ ' + HUD.stars;
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  },
+  toast(msg, ms=1600){
+    const el = document.getElementById('hud-toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(HUD._tt);
+    HUD._tt = setTimeout(()=>el.classList.remove('show'), ms);
+  },
+  progress(i, n){
+    const el = document.getElementById('hud-progress');
+    el.innerHTML = '';
+    for (let k=0;k<n;k++){
+      const d = document.createElement('span');
+      d.className = 'dot' + (k<i?' done':(k===i?' now':''));
+      el.appendChild(d);
+    }
+  },
+  hideLoader(){ const l = document.getElementById('hud-loader'); if (l){ l.classList.add('off'); setTimeout(()=>l.remove(), 600); } },
+  win(title, sub, onAgain){
+    SFX.win();
+    confettiDOM();
+    const ov = document.getElementById('hud-win');
+    document.getElementById('win-title').textContent = title;
+    document.getElementById('win-sub').textContent = sub || '';
+    ov.classList.add('show');
+    document.getElementById('win-again').onclick = () => { ov.classList.remove('show'); onAgain && onAgain(); };
+  }
+};
+
+function confettiDOM(){
+  const layer = document.getElementById('hud-confetti');
+  const emo = ['🎉','⭐','🦊','✨','🎈','💛','🧡'];
+  for (let i=0;i<36;i++){
+    const s = document.createElement('span');
+    s.textContent = emo[(Math.random()*emo.length)|0];
+    s.style.left = (Math.random()*100) + '%';
+    s.style.animationDelay = (Math.random()*0.6) + 's';
+    s.style.fontSize = (16 + Math.random()*22) + 'px';
+    layer.appendChild(s);
+    setTimeout(()=>s.remove(), 3400);
+  }
+}
+
+function wireMute(){
+  const b = document.getElementById('hud-mute');
+  b.textContent = SFX.isMuted() ? '🔇' : '🔊';
+  b.onclick = () => { const m = SFX.toggle(); b.textContent = m ? '🔇' : '🔊'; };
+}
+
+// ---------- misc 3D helpers ----------
+function letterCube(ch, size=1.1, colors={}){
+  // white cube, red letter on every side face
+  const tex = textTexture(ch, {w:256, h:256, bg:'#FFFFFF', fg:'#D62828', outline:null, fontScale:0.62, radius:24});
+  const mats = [];
+  for (let i=0;i<6;i++){
+    mats.push(new T.MeshStandardMaterial({color:0xFFFFFF, roughness:0.45, map: (i===4||i===5) ? tex : null}));
+  }
+  const m = new T.Mesh(new T.BoxGeometry(size, size, size), mats);
+  m.castShadow = true;
+  return m;
+}
+
+// invisible, generous tap target (finger friendly)
+function hitBox(w, h, d){
+  const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({transparent:true, opacity:0, depthWrite:false}));
+  return m;
+}
+
+function signBoard(txt, opts={}){
+  // wooden sign with big text
+  const o = Object.assign({w:4.2, h:2.6, fontScale:0.42, fg:'#FFFFFF', bg:'#8A1538'}, opts);
+  const g = new T.Group();
+  const board = new T.Mesh(new T.BoxGeometry(o.w, o.h, 0.18), mat(PAL.wood, 0.7));
+  board.castShadow = true; g.add(board);
+  const rim = new T.Mesh(new T.BoxGeometry(o.w+0.16, o.h+0.16, 0.12), mat(PAL.woodDark, 0.7));
+  rim.position.z = -0.04; g.add(rim);
+  const tex = textTexture(txt, {w:512, h:320, bg:o.bg, fg:o.fg, outline:null, fontScale:o.fontScale, radius:40});
+  const face = new T.Mesh(new T.PlaneGeometry(o.w*0.92, o.h*0.86), new T.MeshBasicMaterial({map:tex, transparent:true}));
+  face.position.z = 0.1; g.add(face);
+  const post = new T.Mesh(new T.CylinderGeometry(0.09, 0.11, 1.6, 8), mat(PAL.woodDark));
+  post.position.y = -o.h/2 - 0.8; g.add(post);
+  return g;
+}
+
+function glowDisc(r=1, color=0xFFF3B0){
+  const m = new T.Mesh(
+    new T.CylinderGeometry(r, r, 0.08, 28),
+    new T.MeshStandardMaterial({color, roughness:0.4, emissive:color, emissiveIntensity:0.25})
+  );
+  m.receiveShadow = true;
+  return m;
+}
+
+
+// ================= alphabets, levels, journey, certificate =================
+const AR_ALPHA = [['ا','الألف'],['ب','الباء'],['ت','التاء'],['ث','الثاء'],['ج','الجيم'],['ح','الحاء'],['خ','الخاء'],['د','الدال'],['ذ','الذال'],['ر','الراء'],['ز','الزاي'],['س','السين'],['ش','الشين'],['ص','الصاد'],['ض','الضاد'],['ط','الطاء'],['ظ','الظاء'],['ع','العين'],['غ','الغين'],['ف','الفاء'],['ق','القاف'],['ك','الكاف'],['ل','اللام'],['م','الميم'],['ن','النون'],['ه','الهاء'],['و','الواو'],['ي','الياء']];
+const EN_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const ALPHA_AR = AR_ALPHA.map(([ch,name],n)=>({ch, name, lang:'ar', n}));
+const ALPHA_EN = EN_ALPHA.map((ch,n)=>({ch, name:ch, lang:'en', n}));
+function chunk(arr, sizes){ const out=[]; let p=0; for (const s of sizes){ out.push(arr.slice(p,p+s)); p+=s; } return out; }
+const ALPHA_LEVELS = [...chunk(ALPHA_AR,[7,7,7,7]), ...chunk(ALPHA_EN,[7,7,6,6])];
+const pick = (arr, n) => arr.slice().sort(()=>Math.random()-0.5).slice(0,n);
+
+const Journey = (()=>{
+  let cfg = null, levels = [], flat = [], idx = 0, lastStars = 0;
+  const key = () => 'foxy_prog_' + cfg.gameId;
+  function injectCss(){
+    if (document.getElementById('journey-css')) return;
+    const s = document.createElement('style'); s.id = 'journey-css';
+    s.textContent = `
+    #jv { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(60,20,0,0.45); z-index:45; pointer-events:auto; overflow:auto; padding:10px; }
+    #jv.show { display:flex; }
+    #jv .card { background:#FFF8EE; border-radius:26px; padding:22px 26px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,0.35); max-width:min(92vw,560px); }
+    #jv h2 { color:#8A1538; font-size:28px; font-weight:800; margin-bottom:6px; }
+    #jv p { color:#B3541E; font-size:18px; font-weight:700; margin-bottom:14px; }
+    #jv .btn { display:inline-block; margin:5px; background:linear-gradient(135deg,#FF8A3D,#E2571E); color:#fff; border:none; font-family:inherit; font-size:18px; font-weight:800; padding:11px 24px; border-radius:999px; cursor:pointer; box-shadow:0 6px 16px rgba(226,87,30,0.4); min-height:46px; }
+    #jv .btn.alt { background:linear-gradient(135deg,#8A1538,#5E0E27); }
+    #jv .btn.soft { background:#fff; color:#B3541E; box-shadow:0 3px 10px rgba(0,0,0,0.15); }
+    #jv canvas { width:min(84vw,520px); max-height:44vh; object-fit:contain; border-radius:14px; box-shadow:0 6px 18px rgba(0,0,0,0.25); margin-bottom:10px; background:#fff; }
+    #jv input { font-family:inherit; font-size:20px; font-weight:800; text-align:center; border:3px solid #FF8A3D; border-radius:999px; padding:8px 16px; width:min(80vw,320px); color:#8A1538; margin-bottom:10px; outline:none; }
+    @media (max-height:480px){ #jv canvas { max-height:36vh; } #jv h2 { font-size:22px; } #jv .card { padding:12px 16px; } }`;
+    document.head.appendChild(s);
+    const d = document.createElement('div'); d.id = 'jv';
+    document.getElementById('hud').appendChild(d);
+  }
+  const box = () => document.getElementById('jv');
+  function save(){ try { localStorage.setItem(key(), String(idx)); } catch(e){} }
+  function pos(){
+    let n = idx;
+    for (let l=0;l<levels.length;l++){ if (n < levels[l].length) return {l, i:n}; n -= levels[l].length; }
+    const l = levels.length-1; return {l, i:levels[l].length};
+  }
+  function show(){
+    const p = pos(), lv = levels[p.l], item = flat[idx];
+    HUD.setTitle(cfg.title + ' · المستوى ' + (p.l+1) + '/' + levels.length);
+    HUD.progress(p.i, lv.length);
+    cfg.onItem(item, {level:p.l, index:p.i, size:lv.length, lang:item.lang});
+  }
+  function levelCard(doneLevel, next){
+    const el = box();
+    const nextLang = flat[idx] && flat[idx].lang;
+    const prevLang = levels[doneLevel][0].lang;
+    const switching = nextLang && prevLang !== nextLang;
+    el.innerHTML = '<div class="card"><h2>المستوى ' + (doneLevel+1) + ' خلص! 🎉</h2><p>' +
+      (switching ? 'برافو! خلّصت الحروف العربية كلها 🌟<br>يلا نبدأ الحروف الإنجليزية! 🔤' : 'شاطر يا بطل! ⭐ جاهز للمستوى ' + (doneLevel+2) + '؟') +
+      '</p><button class="btn" id="jv-next">المستوى ' + (doneLevel+2) + ' ➡️</button></div>';
+    el.classList.add('show');
+    document.getElementById('jv-next').onclick = () => { el.classList.remove('show'); next(); };
+  }
+  function drawCert(name){
+    const c = document.createElement('canvas'); c.width = 1000; c.height = 700;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0,0,0,700); g.addColorStop(0,'#FFF8EE'); g.addColorStop(1,'#FFE9CC');
+    x.fillStyle = g; x.fillRect(0,0,1000,700);
+    x.strokeStyle = '#F5832A'; x.lineWidth = 18; x.strokeRect(18,18,964,664);
+    x.strokeStyle = '#8A1538'; x.lineWidth = 4; x.strokeRect(46,46,908,608);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    const F = (px)=> `800 ${px}px "Baloo Bhaijaan 2","Segoe UI",Tahoma,Arial`;
+    x.fillStyle = '#8A1538'; x.font = F(84); x.fillText('شهادة إنجاز 🏆', 500, 130);
+    x.font = F(110); x.fillText('🦊', 500, 252);
+    x.fillStyle = '#B3541E'; x.font = F(40); x.fillText('تمنح فوكسي هذه الشهادة للبطل / البطلة', 500, 342);
+    x.fillStyle = '#E2571E'; x.font = F(88); x.fillText(name || '..........', 500, 436);
+    x.strokeStyle = '#F5832A'; x.lineWidth = 4; x.beginPath(); x.moveTo(250,488); x.lineTo(750,488); x.stroke();
+    x.fillStyle = '#8A1538'; x.font = F(38);
+    const lines = cfg.certLines || ['لإنهاء كل مستويات لعبة «' + cfg.title + '»'];
+    lines.forEach((t,i)=> x.fillText(t, 500, 540 + i*48));
+    x.font = F(30); x.fillStyle = '#B3541E';
+    x.fillText('⭐ ⭐ ⭐', 500, 640);
+    x.font = F(24); x.textAlign = 'left'; x.fillText(new Date().toLocaleDateString('ar-EG'), 70, 640);
+    x.textAlign = 'right'; x.fillText('Impact Hub × Foxy', 930, 640);
+    return c;
+  }
+  function download(c, name){
+    const a = document.createElement('a'); a.href = c.toDataURL('image/jpeg', 0.9);
+    a.download = 'foxy-certificate' + (name ? '-' + name : '') + '.jpg'; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function certificate(){
+    const el = box();
+    let name = '';
+    try { name = new URLSearchParams(location.search).get('kid') || localStorage.getItem('foxy_child_name') || ''; } catch(e){}
+    el.innerHTML = '<div class="card"><h2>🏆 مبروك! خلّصت اللعبة كلها!</h2><div id="jv-cv"></div>' +
+      '<div><input id="jv-name" placeholder="اكتب اسمك هنا" maxlength="24"></div>' +
+      '<div><button class="btn alt" id="jv-share">📔 انشر في يوميات Impact Hub</button> ' +
+      '<button class="btn" id="jv-dl">⬇️ حفظ الشهادة</button> <button class="btn soft" id="jv-again">🔄 ابدأ من جديد</button></div></div>';
+    const inp = document.getElementById('jv-name'); inp.value = name;
+    let cv = null;
+    function redraw(){
+      cv = drawCert(inp.value.trim());
+      const holder = document.getElementById('jv-cv'); holder.innerHTML = ''; holder.appendChild(cv);
+      try { localStorage.setItem('foxy_child_name', inp.value.trim()); } catch(e){}
+    }
+    redraw();
+    inp.oninput = redraw;
+    document.getElementById('jv-dl').onclick = () => download(cv, inp.value.trim());
+    document.getElementById('jv-share').onclick = () => {
+      if (window.parent && window.parent !== window){
+        const img = cv.toDataURL('image/jpeg', 0.82);
+        window.parent.postMessage({type:'foxy-certificate', gameId:cfg.gameId, gameTitle:cfg.title, childName:inp.value.trim(), image:img, caption: cfg.shareCaption || ('🏆 شهادة إنجاز: خلّص لعبة «' + cfg.title + '» كلها!')}, '*');
+        HUD.toast('جاري النشر في اليوميات… 📔', 2500);
+      } else {
+        download(cv, inp.value.trim());
+        HUD.toast('اتحفظت الشهادة. افتح اللعبة من تطبيق Impact Hub للنشر في اليوميات 📔', 3500);
+      }
+    };
+    document.getElementById('jv-again').onclick = () => { el.classList.remove('show'); idx = 0; HUD.stars = 0; document.getElementById('hud-stars').textContent = '⭐ 0'; save(); show(); };
+    el.classList.add('show');
+    SFX.win(); confettiBurst();
+  }
+  function confettiBurst(){ try { HUD.win; } catch(e){} const layer = document.getElementById('hud-confetti'); const emo=['🎉','⭐','🦊','✨','🎈','💛','🧡']; for(let i=0;i<44;i++){ const s=document.createElement('span'); s.textContent=emo[(Math.random()*emo.length)|0]; s.style.left=(Math.random()*100)+'%'; s.style.animationDelay=(Math.random()*0.8)+'s'; s.style.fontSize=(16+Math.random()*22)+'px'; layer.appendChild(s); setTimeout(()=>s.remove(),3800);} }
+  window.addEventListener('message', (ev)=>{
+    const d = ev.data;
+    if (d && d.type === 'foxy-certificate-result') HUD.toast(d.ok ? 'اتنشرت الشهادة في يوميات Impact Hub ✅' : (d.msg || 'ماقدرناش ننشر دلوقتي'), 3500);
+  });
+  return {
+    start(c){
+      cfg = c; levels = c.levels; flat = levels.flat();
+      injectCss();
+      let saved = 0; try { saved = parseInt(localStorage.getItem(key())) || 0; } catch(e){}
+      idx = (saved > 0 && saved < flat.length) ? saved : 0;
+      show();
+      if (idx > 0) HUD.toast('كمّلنا من حيث وقفت 🦊', 2200);
+    },
+    complete(){
+      const before = pos();
+      idx++; save();
+      if (idx >= flat.length){ certificate(); return; }
+      const after = pos();
+      if (after.l !== before.l) levelCard(before.l, show); else show();
+    },
+    get current(){ return flat[idx]; }
+  };
+})();
+
+// ===== shared 3D quiz scene (curriculum games) =====
+const AR_DIG = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const arNum = (n)=> String(n).split('').map(d=>AR_DIG[+d]).join('');
+const FONT = (px)=> `800 ${px}px "Baloo Bhaijaan 2","Segoe UI",Tahoma,Arial`;
+function rr(x,a,b,w,h,r){ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); }
+function wrapText(x, text, cx, cy, maxW, lh){
+  const words = text.split(' '); const lines = []; let cur = '';
+  for (const w of words){ const t = cur ? cur+' '+w : w; if (x.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; }
+  lines.push(cur);
+  const y0 = cy - (lines.length-1)*lh/2;
+  lines.forEach((l,i)=>x.fillText(l, cx, y0 + i*lh));
+}
+function cardTexture(opt, w=320, h=320, border='#F5832A'){
+  const c = document.createElement('canvas'); c.width=w; c.height=h; const x = c.getContext('2d');
+  x.fillStyle = '#FFFFFF'; rr(x,4,4,w-8,h-8,40); x.fill();
+  x.lineWidth = 10; x.strokeStyle = border; rr(x,9,9,w-18,h-18,36); x.stroke();
+  x.textAlign='center'; x.textBaseline='middle';
+  if (opt.draw){ opt.draw(x,w,h); }
+  else {
+    if (opt.emoji){ x.font = `${opt.label? 150:190}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; x.fillText(opt.emoji, w/2, opt.label? h*0.40 : h*0.5); }
+    if (opt.label){ x.fillStyle = opt.fg || '#8A1538'; x.font = FONT(opt.emoji? 54 : (opt.size||90)); wrapText(x, opt.label, w/2, opt.emoji? h*0.80 : h*0.5, w-40, (opt.emoji?54:(opt.size||90))*1.05); }
+  }
+  const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4; return tex;
+}
+
+function QuizScene(cfg){
+  initScene({camPos:[0,6.2,14.5], camLook:[0,3.6,0], fitHalf:cfg.fitHalf||4.7, fitHalfV:cfg.fitHalfV||3.9});
+  HUD.setTitle(cfg.title); wireMute();
+  const fox = makeFox(1.05); fox.scale.setScalar(0.8); fox.position.set(-3.9,0,5.2); fox.rotation.y = 0.5; scene.add(fox);
+
+  // question board
+  const qc = document.createElement('canvas'); qc.width = 1024; qc.height = 560;
+  const qtex = new T.CanvasTexture(qc); qtex.colorSpace = T.SRGBColorSpace; qtex.anisotropy = 4;
+  const board = new T.Group();
+  const frame = new T.Mesh(new T.BoxGeometry(6.3, 3.55, 0.22), mat(PAL.woodDark, 0.7)); frame.castShadow = true; board.add(frame);
+  const face = new T.Mesh(new T.PlaneGeometry(6.0, 3.25), new T.MeshBasicMaterial({map:qtex})); face.position.z = 0.12; board.add(face);
+  const postL = new T.Mesh(new T.CylinderGeometry(0.1,0.12,3.6,8), mat(PAL.woodDark)); postL.position.set(-2.5,-3.0,-0.1); board.add(postL);
+  const postR = postL.clone(); postR.position.x = 2.5; board.add(postR);
+  board.position.set(0, 5.9, -3.2); scene.add(board);
+
+  const stage = new T.Group(); scene.add(stage);
+  let cards = [], busy = false, cur = null, tickFn = null;
+
+  function drawBoard(item){
+    const x = qc.getContext('2d'); x.clearRect(0,0,1024,560);
+    x.fillStyle = item.bg || '#FFF8EE'; rr(x,0,0,1024,560,44); x.fill();
+    x.textAlign='center'; x.textBaseline='middle';
+    if (item.drawBoard) item.drawBoard(x,1024,560);
+    else {
+      if (item.big){ x.fillStyle = item.bigColor || '#8A1538'; x.font = FONT(item.bigSize||250); x.fillText(item.big, 512, 200); }
+      if (item.emoji){ x.font = '210px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; x.fillText(item.emoji, 512, 170); }
+      x.fillStyle = '#8A1538'; x.font = FONT(item.qSize||76); wrapText(x, item.q, 512, item.big||item.emoji ? 440 : 280, 960, (item.qSize||76)*1.08);
+    }
+    qtex.needsUpdate = true;
+  }
+  function clearStage(){ while (stage.children.length) stage.remove(stage.children[0]); tickFn = null; }
+  function layout(n){
+    const out = [];
+    const sp = n<=3 ? 2.5 : 2.2;
+    for (let i=0;i<n;i++) out.push([(i-(n-1)/2)*sp, 1.5, 2.2]);
+    return out;
+  }
+  function show(item){
+    busy = false; cur = item; clearStage();
+    for (const c of cards) scene.remove(c.mesh); cards = [];
+    drawBoard(item);
+    const pos = layout(item.options.length);
+    const sz = item.options.length <= 3 ? 2.25 : 2.0;
+    item.options.forEach((opt, i)=>{
+      const g = new T.Group();
+      const tex = cardTexture(opt, 320, 320, ['#F5832A','#8A1538','#2E9E5B','#2D7FD6','#B05CD6'][i%5]);
+      const body = new T.Mesh(new T.BoxGeometry(sz, sz, 0.38), new T.MeshStandardMaterial({color:0xFFF3E0, roughness:0.5})); body.castShadow = true; g.add(body);
+      const f = new T.Mesh(new T.PlaneGeometry(sz*0.96, sz*0.96), new T.MeshBasicMaterial({map:tex})); f.position.z = 0.2; g.add(f);
+      const hb = hitBox(sz+0.5, sz+0.5, 1.2); g.add(hb);
+      g.position.set(pos[i][0], pos[i][1] + sz/2, pos[i][2]);
+      g.rotation.x = -0.12;
+      scene.add(g);
+      const c = {mesh:g, hb, opt, i, phase:Math.random()*6, baseY:g.position.y, done:false};
+      hb.userData.card = c; cards.push(c);
+    });
+    if (item.props) { const t = item.props(stage); if (typeof t === 'function') tickFn = t; }
+    HUD.setPrompt('');
+    if (item.say) speak(item.say, item.lang === 'en' ? 'en-US' : 'ar-EG');
+    if (item.sayFn) item.sayFn();
+  }
+  onTick((t, dt)=>{
+    for (const c of cards){ if (c.done) continue; c.mesh.position.y = c.baseY + Math.sin(t*1.7 + c.phase)*0.09; }
+    if (tickFn) tickFn(t, dt);
+  });
+  function tap(c){
+    if (busy || c.done) return;
+    if (c.i === cur.correct){
+      busy = true; c.done = true; SFX.ok(); fox.userData.cheer(); HUD.addStar(1);
+      const from = c.mesh.position.clone(), to = fox.position.clone().add(new T.Vector3(0,2.6,0));
+      tween(0.7, (e,k)=>{ const p = from.clone().lerp(to, e); p.y += Math.sin(k*Math.PI)*1.2; c.mesh.position.copy(p); c.mesh.scale.setScalar(1 - k*0.6); }, ()=>{ scene.remove(c.mesh); });
+      HUD.toast(['أيوه صح! 🌟','برافو عليك! 💛','ممتاز! 🎈','شاطر! ⭐'][(Math.random()*4)|0]);
+      if (cur.onCorrect) cur.onCorrect();
+      setTimeout(()=>Journey.complete(), 1400);
+    } else {
+      SFX.no(); fox.userData.sad();
+      const oy = c.mesh.rotation.z;
+      tween(0.4, (e,k)=>{ c.mesh.rotation.z = oy + Math.sin(k*Math.PI*5)*0.12; });
+      HUD.toast(cur.wrong || 'حاول تاني، إنت تقدر! 🙂');
+    }
+  }
+  makePointer((r)=>{
+    const hits = r.intersectObjects(cards.filter(c=>!c.done).map(c=>c.hb), false);
+    if (hits.length) tap(hits[0].object.userData.card);
+  });
+  return {show, stage, fox, scene};
+}
+function shuffle(a){ return a.slice().sort(()=>Math.random()-0.5); }
+// builds options array with the correct one at a random slot; returns {options, correct}
+function mkOptions(correctOpt, wrongOpts){
+  const all = shuffle([{o:correctOpt, ok:true}, ...wrongOpts.map(o=>({o, ok:false}))]);
+  return {options: all.map(x=>x.o), correct: all.findIndex(x=>x.ok)};
+}
+
+// ===== المتضادات (مفاهيم) =====
+const Q = QuizScene({title:'المتضادات ↔️'});
+const PAIRS = [
+  {a:'كبير',ae:'🐘',b:'صغير',be:'🐜'},
+  {a:'طويل',ae:'🦒',b:'قصير',be:'🐢'},
+  {a:'ساخن',ae:'🔥',b:'بارد',be:'🧊'},
+  {a:'فوق',ae:'⬆️',b:'تحت',be:'⬇️'},
+  {a:'سريع',ae:'🏎️',b:'بطيء',be:'🐌'},
+  {a:'نضيف',ae:'🧼',b:'وسخ',be:'🧦'},
+  {a:'مفتوح',ae:'🔓',b:'مقفول',be:'🔒'},
+  {a:'نهار',ae:'☀️',b:'ليل',be:'🌙'}
+];
+const WORDS = PAIRS.map(p=>[{w:p.a,e:p.ae},{w:p.b,e:p.be}]).flat();
+function otherPairWords(p, side){
+  return shuffle(PAIRS.filter(x=>x!==p)).slice(0,2).map(x=>({label: side==='b'? x.b : x.a, emoji: side==='b'? x.be : x.ae}));
+}
+function mkOpp(p, side){
+  const correct = side==='a' ? {label:p.b, emoji:p.be} : {label:p.a, emoji:p.ae};
+  const wrong = otherPairWords(p, side);
+  const m = mkOptions(correct, wrong);
+  const shown = side==='a' ? {label:p.a, emoji:p.ae} : {label:p.b, emoji:p.be};
+  const q = 'عكس «'+shown.label+'» إيه؟';
+  return {lang:'ar', emoji:shown.emoji, q, say:q, options:m.options, correct:m.correct, prompt:'اختار العكس الصح 👆'};
+}
+function mkPick(p){
+  const correct = {label:p.b, emoji:p.be};
+  const wrong = shuffle(PAIRS.filter(x=>x!==p)).slice(0,2).map(x=>({label:x.a, emoji:x.ae}));
+  const m = mkOptions(correct, wrong);
+  const q = 'دوس على اللي عكسه «'+p.a+'»';
+  return {lang:'ar', emoji:p.ae, q, say:q, options:m.options, correct:m.correct, prompt:'اختار الصورة الصح 👆'};
+}
+const L1 = shuffle(PAIRS).map(p=>({t:'a', p}));
+const L2 = shuffle(PAIRS).map(p=>({t:'b', p}));
+const L3 = shuffle(PAIRS).map(p=>({t:'pick', p}));
+const LEVELS=[L1,L2,L3];
+document.fonts.ready.then(()=>{ HUD.hideLoader(); Journey.start({gameId:'opposites', title:'المتضادات', levels:LEVELS,
+  onItem:(it)=> it.t==='a'? Q.show(mkOpp(it.p,'a')) : it.t==='b'? Q.show(mkOpp(it.p,'b')) : Q.show(mkPick(it.p)),
+  certLines:['لإنهاء لعبة المتضادات:','كبير وصغير، ساخن وبارد، نهار وليل'], shareCaption:'🏆 شهادة إنجاز: خلّص لعبة «المتضادات» من منهج فوكسي!'}); });
+</script>
+</body>
+</html>
