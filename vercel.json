@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/","destination":"/1-impact-hub-farm-v19f.html"},{"source":"/play","destination":"/1-impact-hub-farm-v19f.html"}],"headers":[{"source":"/(.*)","headers":[{"key":"Content-Security-Policy","value":"frame-ancestors *"}]}]}
+{"rewrites":[{"source":"/","destination":"/1-impact-hub-farm-v19f-741c3b72.html"},{"source":"/play","destination":"/1-impact-hub-farm-v19f-741c3b72.html"}],"headers":[{"source":"/(.*)","headers":[{"key":"Content-Security-Policy","value":"frame-ancestors *"}]}]}
